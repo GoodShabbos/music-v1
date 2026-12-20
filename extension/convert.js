@@ -1,11 +1,34 @@
-// Settings live in chrome.storage; localStorage lets this page also run as a plain web page for testing.
-const store = globalThis.chrome?.storage?.local;
+// Settings live in extension storage; localStorage keeps the page testable outside the extension.
+const extensionApi = globalThis.browser ?? globalThis.chrome;
+const store = extensionApi?.storage?.local;
 const getSettings = async () =>
   store ? await store.get(['api', 'key']) : { api: localStorage.api, key: localStorage.key };
 const saveSettings = async s => (store ? store.set(s) : Object.assign(localStorage, s));
 
 const $ = id => document.getElementById(id);
 const status = (msg, isError = false) => { $('status').textContent = msg; $('status').className = isError ? 'error' : ''; };
+
+function getOriginPermission(api) {
+  const url = new URL(api);
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password)
+    throw new Error('Enter a valid HTTP(S) API address without embedded credentials.');
+  if (url.search || url.hash)
+    throw new Error('The API address must not include a query or fragment.');
+  if (url.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(url.hostname))
+    throw new Error('Use HTTPS for remote APIs. Plain HTTP is allowed only on localhost.');
+  return `${url.protocol}//${url.hostname}/*`;
+}
+
+async function requestApiPermission(api) {
+  if (!extensionApi?.permissions)
+    return;
+
+  const origins = [getOriginPermission(api)];
+  if (await extensionApi.permissions.contains({origins}))
+    return;
+  if (!(await extensionApi.permissions.request({origins})))
+    throw new Error('Permission to connect to the API was not granted.');
+}
 
 function download(name, blob) {
   const a = document.createElement('a');
@@ -46,7 +69,17 @@ async function convert(file) {
   $('api').value = s.api ?? ''; $('key').value = s.key ?? '';
   if (!s.api || !s.key) $('settings').open = true;
 })();
-$('save').onclick = async () => { await saveSettings({ api: $('api').value.trim(), key: $('key').value.trim() }); status('Settings saved.'); };
+$('save').onclick = async () => {
+  const settings = { api: $('api').value.trim(), key: $('key').value.trim() };
+  try {
+    getOriginPermission(settings.api);
+    await requestApiPermission(settings.api);
+    await saveSettings(settings);
+    status('Settings saved.');
+  } catch (e) {
+    status(e.message, true);
+  }
+};
 $('drop').onclick = () => $('file').click();
 $('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
 $('file').onchange = () => $('file').files[0] && convert($('file').files[0]);

@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Sheet Music Downloader & Converter",
+  "description": "Download MuseScore sheets, audio, and MIDI, and convert PDF or MIDI files.",
+  "version": "1.0.0",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "permissions": [
+    "webRequest",
+    "declarativeNetRequest",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "host_permissions": [
+    "https://*.musescore.com/*",
+    "https://s3.ultimate-guitar.com/musescore.scoredata/g/*",
+    "https://cdn.ustatik.com/*",
+    "https://*.wasabisys.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.musescore.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content.css"
+      ],
+      "matches": [
+        "https://*.musescore.com/*"
+      ]
+    }
+  ]
+}

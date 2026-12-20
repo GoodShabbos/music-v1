@@ -1,0 +1,38 @@
+{
+  "name": "sheet-music-downloader-converter",
+  "version": "1.0.0",
+  "description": "MuseScore downloader and sheet-music PDF/MIDI converter browser extension",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GoodShabbos/sheet-music-converter.git"
+  },
+  "scripts": {
+    "start": "webpack --watch --progress --config webpack.dev.js",
+    "build": "webpack --progress --config webpack.prod.js"
+  },
+  "dependencies": {
+    "pdfmake": "^0.2.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5",
+    "spark-md5": "^3.0.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.0.9",
+    "@babel/plugin-syntax-jsx": "^8.0.1",
+    "@babel/preset-env": "^8.0.7",
+    "@babel/preset-react": "^8.0.1",
+    "babel-loader": "^10.1.1",
+    "clean-webpack-plugin": "^4.0.0",
+    "copy-webpack-plugin": "^14.0.0",
+    "css-loader": "^7.1.5",
+    "html-webpack-plugin": "^5.6.8",
+    "source-map-loader": "^5.0.0",
+    "style-loader": "^4.0.0",
+    "terser-webpack-plugin": "^5.6.1",
+    "webextension-polyfill": "^0.12.0",
+    "webpack": "^5.112.2",
+    "webpack-cli": "^7.2.3",
+    "webpack-merge": "^6.0.1"
+  }
+}

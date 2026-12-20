@@ -1,0 +1,175 @@
+@import "../assets/fonts/FiraSans.css";
+
+:root {
+  --html-width: 100vw;
+  --html-height: 100vh;
+  --color-animation: background-migration 3s ease alternate infinite;
+  --color-background: linear-gradient(60deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82);
+}
+
+html {
+  width: var(--html-width);
+  height: var(--html-height);
+  background: #AAA;
+}
+
+html:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: var(--html-width);
+  height: var(--html-height);
+  background: var(--color-background);
+  animation: var(--color-animation);
+  background-size: 300% 300%;
+  z-index: -1;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(-4px + var(--html-width));
+  height: calc(-4px + var(--html-height));
+  background: #1D1F20;
+  position: relative;
+  left: 2px;
+  top: 2px;
+  margin: 0;
+}
+
+p, h2, label, button {
+  color: white;
+  font-family: 'Fira Sans', sans-serif;
+}
+
+button {
+  outline: none;
+}
+
+@keyframes background-migration {
+  0% {
+    background-position: 0 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+.header__div {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 16px;
+  padding-top: 14px;
+  padding-right: 5px;
+}
+
+.header__title {
+  margin: -1.6px 0 0;
+  font-size: 7vw;
+  font-weight: 500;
+  color: white;
+  background: var(--color-background);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 300% 300%;
+  animation: var(--color-animation);
+}
+
+.fun__content {
+  margin-top: 10px;
+  text-align: center;
+  position: sticky;
+}
+
+.btn__fun {
+  width: 25vw;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 3vw;
+  margin: 2vw;
+  transition-duration: .5s;
+  cursor: pointer;
+  border: transparent;
+  background: #1D1F20;
+  position: relative;
+}
+
+.btn__fun:before {
+  content: '';
+  position: absolute;
+  height: calc(100% + 4px);
+  width: calc(25vw + 4px);
+  left: -2px;
+  top: -2px;
+  background: var(--color-background);
+  animation: var(--color-animation);
+  background-size: 300% 300%;
+  z-index: -1;
+}
+
+.btn__fun:hover {
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: white;
+  color: #1D1F20;
+}
+
+.btn__converter {
+  width: 75vw;
+}
+
+.btn__converter:before {
+  width: calc(75vw + 4px);
+}
+
+/** Message **/
+.message__div {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  grid-gap: 8px;
+}
+
+.message__text, .message__loading {
+  margin: 0;
+  font-size: 4vw;
+  text-align: center;
+  background: var(--color-background);
+  animation: var(--color-animation);
+  background-size: 300% 300%;
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+}
+
+.message__loading, .message-block {
+  display: block;
+}
+
+.message__loading {
+  font-size: 28px;
+  margin-top: -15px;
+}
+
+.btn__single {
+  margin-top: 5px;
+}
+
+.no-margin {
+  margin: 0;
+}

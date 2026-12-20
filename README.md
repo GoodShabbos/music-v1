@@ -1,13 +1,13 @@
-# Sheet Music Converter
+# Sheet Music Downloader & Converter
 
-Turn sheet music you have into editable files:
+One project with a MuseScore browser downloader and a sheet-music conversion API:
 
 | You give it | You get |
 |---|---|
 | a sheet-music **PDF** | **MusicXML** + **MIDI** |
 | a **MIDI** file | **MusicXML** |
 
-Three pieces:
+The project has three parts:
 
 - **`converter/`** – the conversion engine (Python) and its HTTP API, packaged as a Docker image.
   PDFs are read with [Audiveris](https://github.com/Audiveris/audiveris) (optical music recognition),
@@ -16,28 +16,47 @@ Three pieces:
   Audiveris reads each PDF at 300 and 400 dpi and the better reading is kept.
 - **`worker/`** – a Cloudflare Worker that is the public API. It checks the API key and passes each
   conversion to the converter running in a [Cloudflare Container](https://developers.cloudflare.com/containers/).
-- **`extension/`** – a Chrome/Edge extension: click its icon, drop in a PDF or MIDI, and the converted
-  files download.
+- **`extension/`** – one browser extension with the MuseScore downloader and the PDF/MIDI converter.
 
 Recognition from a PDF is never perfect. The API returns `warnings` for bars it could not make add up;
 for anything you will publish or perform from, compare the result with the PDF
 (`python converter/pdf2score.py score.pdf` writes a side-by-side check page).
 
+MuseScore media requires an authorization token from the user's active browser session. The extension
+continues to acquire that token in the browser; the Worker accepts it per request and does not store it.
+Sheet pages are retrieved individually so clients can open them or assemble a PDF.
+
 ## API
 
-All `/convert` calls need `Authorization: Bearer <API_KEY>`. Send the file as the raw request body.
+All API routes use the same Cloudflare Worker. Protected routes need
+`Authorization: Bearer <API_KEY>`.
 
 ```
-POST /convert/pdf?name=<file name>    -> { "name", "musicxml": "<xml text>", "midi": "<base64>", "warnings": [] }
-POST /convert/midi?name=<file name>   -> { "name", "musicxml": "<xml text>", "warnings": [] }
-GET  /health                          -> { "ok": true }
+GET  /api/v1/health
+POST /api/v1/convert/pdf?name=<file>  raw PDF body -> { "name", "musicxml", "midi", "warnings" }
+POST /api/v1/convert/midi?name=<file> raw MIDI body -> { "name", "musicxml", "warnings" }
+POST /api/v1/media                    JSON body -> image/audio/MIDI binary
 ```
 
-A PDF takes 1–3 minutes (two recognition passes); a MIDI a few seconds. Uploads are limited to 25 MB.
+`/api/v1/media` accepts `{"scoreId":"12345","type":"img","index":0,"token":"<MuseScore authorization token>"}`.
+Use `type` `img`, `mp3`, or `midi`; request each sheet page using its page index. This route returns
+the media bytes. The token must come from the user's active MuseScore session; it is not logged or
+stored. The route only fetches media from MuseScore's configured media hosts.
+
+The older `/health`, `/convert/pdf`, and `/convert/midi` routes remain available. A PDF conversion
+takes 1–3 minutes (two recognition passes); a MIDI conversion takes a few seconds. Uploads are
+limited to 25 MB.
 
 ```sh
-curl -X POST "https://<your worker>/convert/pdf?name=song.pdf" \
+curl -X POST "https://<your worker>/api/v1/convert/pdf?name=song.pdf" \
   -H "Authorization: Bearer $API_KEY" --data-binary @song.pdf
+```
+
+```sh
+curl -X POST "https://<your worker>/api/v1/media" \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"scoreId":"12345","type":"midi","index":0,"token":"<MuseScore authorization token>"}' \
+  --output song.mid
 ```
 
 ## Deploy to Cloudflare
@@ -59,9 +78,22 @@ seconds for one to start.
 
 ## Use the extension
 
-1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the `extension` folder.
-2. Click the extension's icon. Under **Settings** enter your Worker address and API key.
-3. Drop in a PDF or MIDI.
+Build the combined extension:
+
+```sh
+cd extension
+npm ci
+npm run build
+```
+
+In `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select
+`extension/dist`. On a MuseScore score page, the extension offers **Open Sheet**, **Download Sheet**,
+**Download Audio**, and **Download Midi**. **Convert PDF / MIDI** opens a separate converter page that
+accepts local PDF or MIDI files. Under **Settings**, enter the Worker address and API key; the extension
+will ask permission to connect to that API origin.
+
+The API handles MuseScore media retrieval and PDF/MIDI conversion. Browser-only page detection and
+session token acquisition remain in the extension.
 
 ## Run without Cloudflare
 
@@ -96,8 +128,10 @@ Set `AUDIVERIS` if Audiveris is installed somewhere other than the default place
 python -m unittest discover -s converter/tests
 SAMPLE_PDF=/path/to/score.pdf python -m unittest discover -s converter/tests   # also runs Audiveris end to end
 cd worker && npm install && npm run check                                       # Worker type-check
+cd extension && npm ci && npm run build                                        # Combined extension build
 ```
 
 ## Licences
 
-Audiveris is AGPL-3.0; the container image runs it unmodified. Only convert music you have the right to copy.
+The downloader extension retains its MIT license in `extension/LICENSE`. Audiveris is AGPL-3.0; the
+container image runs it unmodified. Only download or convert music you have the right to copy.
