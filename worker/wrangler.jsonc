@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sheet-music-converter",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-19",
+  "observability": { "enabled": true },
+  // The converter (Audiveris + music21) runs in this container. Its size is chosen
+  // in src/index.ts (standard-1 = 4 GiB; Audiveris needs ~3 GB while reading a PDF).
+  "containers": [
+    {
+      "class_name": "Converter",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "../converter/Dockerfile" } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "CONVERTER", "class_name": "Converter" }] },
+  "exports": { "Converter": { "type": "durable-object", "storage": "sqlite" } }
+}

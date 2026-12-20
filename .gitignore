@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+# converted output and sample scores stay out of the repo
+*.pdf
+*.mid
+*.midi
+*.mxl
+*.musicxml
+*-omr/

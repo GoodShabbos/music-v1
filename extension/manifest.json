@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Sheet Music Converter",
+  "version": "1.0.0",
+  "description": "Turn a sheet-music PDF or a MIDI file you have into MusicXML and MIDI.",
+  "permissions": ["storage"],
+  "action": { "default_title": "Convert sheet music" },
+  "background": { "service_worker": "background.js" }
+}

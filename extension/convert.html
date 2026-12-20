@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sheet Music Converter</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 22px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  input[type=text], input[type=password] { width: 100%; padding: 6px 8px; box-sizing: border-box; }
+  #drop { margin: 20px 0; padding: 36px; border: 2px dashed #999; border-radius: 8px; text-align: center; cursor: pointer; }
+  #drop.over { border-color: #2a6; background: #f2fbf5; }
+  button { padding: 8px 16px; font-size: 15px; }
+  #status { margin-top: 16px; white-space: pre-wrap; }
+  .error { color: #b00020; }
+  details { margin-top: 24px; }
+</style>
+</head>
+<body>
+<h1>Sheet Music Converter</h1>
+<p>Drop in a sheet-music <b>PDF</b> to get MusicXML and MIDI, or a <b>MIDI</b> file to get MusicXML.
+Only use files you have the right to copy.</p>
+
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF or MIDI file">
+  Drop a .pdf / .mid file here, or click to choose one
+  <input id="file" type="file" accept=".pdf,.mid,.midi,application/pdf,audio/midi" hidden>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+
+<details id="settings">
+  <summary>Settings</summary>
+  <label for="api">API address</label>
+  <input id="api" type="text" placeholder="https://sheet-music-converter.<you>.workers.dev">
+  <label for="key">API key</label>
+  <input id="key" type="password" autocomplete="off">
+  <p><button id="save">Save</button></p>
+</details>
+<script src="convert.js"></script>
+</body>
+</html>
