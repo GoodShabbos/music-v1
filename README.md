@@ -38,10 +38,13 @@ POST /api/v1/convert/midi?name=<file> raw MIDI body -> { "name", "musicxml", "wa
 POST /api/v1/media                    JSON body -> image/audio/MIDI binary
 ```
 
-`/api/v1/media` accepts `{"scoreId":"12345","type":"img","index":0,"token":"<MuseScore authorization token>"}`.
-Use `type` `img`, `mp3`, or `midi`; request each sheet page using its page index. This route returns
-the media bytes. The token must come from the user's active MuseScore session; it is not logged or
-stored. The route only fetches media from MuseScore's configured media hosts.
+`/api/v1/media` accepts `{"scoreId":"12345","type":"img","index":0}`. Use `type` `img`, `mp3`, or
+`midi`; request each sheet page using its page index. This route returns the media bytes. When the
+MuseScore token is missing, it responds with `401` and
+`{"code":"MUSESCORE_TOKEN_REQUIRED", ...}` so the calling app can ask the user for their token and
+retry with the `X-MuseScore-Token` header. The token must come from the user's active MuseScore
+session; the Worker does not store it. The route only fetches media from MuseScore's configured media
+hosts.
 
 The older `/health`, `/convert/pdf`, and `/convert/midi` routes remain available. A PDF conversion
 takes 1–3 minutes (two recognition passes); a MIDI conversion takes a few seconds. Uploads are
@@ -55,7 +58,8 @@ curl -X POST "https://<your worker>/api/v1/convert/pdf?name=song.pdf" \
 ```sh
 curl -X POST "https://<your worker>/api/v1/media" \
   -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
-  -d '{"scoreId":"12345","type":"midi","index":0,"token":"<MuseScore authorization token>"}' \
+  -H "X-MuseScore-Token: $MUSESCORE_TOKEN" \
+  -d '{"scoreId":"12345","type":"midi","index":0}' \
   --output song.mid
 ```
 

@@ -11,7 +11,7 @@ const POOL_SIZE = 3; // number of converter containers requests are spread over
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type, X-MuseScore-Token",
   "Access-Control-Expose-Headers": "Content-Disposition",
 };
 
@@ -44,13 +44,20 @@ async function getMedia(request: Request): Promise<Response> {
   if (!input || typeof input !== "object")
     return json(400, { error: "request body must be an object" });
 
-  const { scoreId, type, index = 0, token } = input as Record<string, unknown>;
+  const { scoreId, type, index = 0, token: bodyToken } = input as Record<string, unknown>;
   if (typeof scoreId !== "string" || !/^\d{1,20}$/.test(scoreId))
     return json(400, { error: "scoreId must be a numeric score ID" });
   if (typeof type !== "string" || !MEDIA_TYPES.has(type))
     return json(400, { error: "type must be img, mp3, or midi" });
   if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index > 999)
     return json(400, { error: "index must be an integer from 0 to 999" });
+  const token = request.headers.get("X-MuseScore-Token") ?? bodyToken;
+  if (token === undefined || token === null || token === "")
+    return json(401, {
+      code: "MUSESCORE_TOKEN_REQUIRED",
+      error: "MuseScore authorization token required",
+      userAction: "Ask the user for their MuseScore token, then retry with the X-MuseScore-Token header.",
+    });
   if (typeof token !== "string" || token.length === 0 || token.length > 4096)
     return json(400, { error: "token must be a non-empty MuseScore authorization token" });
 
